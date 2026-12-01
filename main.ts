@@ -12,6 +12,10 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// NEON BREACH — build entrypoint for a neon arcade shooter: pilot one ship through
+// waves of enemies, chase the high score, survive level after level until the last life
+// is gone. This file copies this folder's game/ and screenshots/ into the output
+// directory and writes dossier.json there, the summary the judge reads.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -49,6 +53,13 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// One line on stdout so a local run shows the entry went in: game name, where it
+// landed, and how big the dossier the judge reads turned out to be.
+if (process.exitCode !== 1) {
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  console.log(`NEON BREACH: dossier.json written to ${out} (${dossierBytes} bytes)`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
